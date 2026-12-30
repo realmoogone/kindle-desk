@@ -1,0 +1,10 @@
+# On the NAS, in this skill's folder:  docker compose -f docker/compose.yml up -d --build
+services:
+  kindle-desk:
+    build: { context: .., dockerfile: docker/Dockerfile }
+    image: kindle-desk
+    container_name: kindle-desk
+    restart: unless-stopped
+    environment: { TZ: "${TZ:-Asia/Shanghai}" }
+    volumes: ["${KINDLE_DESK_DATA:-../state}:/data"]
+    logging: { driver: json-file, options: { max-size: 1m, max-file: "2" } }

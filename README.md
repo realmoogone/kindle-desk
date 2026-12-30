@@ -8,7 +8,7 @@
 
 把这段话发给你的 agent。它要能在电脑上运行命令，比如 Claude Code 或 Codex：
 
-> 按 https://github.com/CG1995/kindle-desk 的说明，把我的 Kindle 改成桌面信息屏。Kindle 已经用数据线插好了，你自己看着办，需要我动手的时候叫我。
+> 按 https://github.com/realmoogone/kindle-desk 的说明，把我的 Kindle 改成桌面信息屏。Kindle 已经用数据线插好了，你自己看着办，需要我动手的时候叫我。
 
 整个过程需要你做四件事：告诉它型号，在 Kindle 上点开越狱的那本书，再点开连接用的那本书，最后插上充电器看画面。
 

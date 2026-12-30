@@ -55,6 +55,7 @@ draw() {
 step() {
   n=$(ls pages/[0-9]*.png 2>/dev/null | wc -l); [ "$n" -gt 0 ] || return
   echo $(( ($(cat page 2>/dev/null || echo 0) + $1 + n) % n )) > page
+  date +%s > turned      # keeps the Kindle awake for a while, see readyToSuspend
   draw
 }
 
@@ -173,6 +174,7 @@ while :; do
         if [ $retry = 1 ] && [ "$(lipc-get-prop com.lab126.wifid cmState 2>/dev/null)" != CONNECTED ]; then
           retry=0; log "Wi-Fi still off, second try"; put abortSuspend 1      # back to the lock screen, which also sends the event
         else put deferSuspend 10; fi
+      elif [ $((now - $(cat turned 2>/dev/null || echo 0))) -lt 90 ]; then put deferSuspend 30    # somebody is turning pages: asleep, the keys do nothing
       elif [ "$WAKE" -gt 0 ]; then             # powerd forgets the alarm at every readyToSuspend event (each 5 s): set it every time
         # Never more than an hour at once: after that the Kindle hibernates. Alarms of less than a minute are ignored.
         [ $due -gt $now ] || due=$((now + $(next_wake)))

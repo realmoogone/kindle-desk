@@ -1,6 +1,6 @@
 # Kindle Desk
 
-把吃灰的 Kindle 变成桌面状态监控仪：天气、agent 任务、车、家里温度、读书进度、人物关系。插上电显示，拔下来照样看书。
+把吃灰的 Kindle 变成桌面状态监控仪：天气、agent 任务、车、家里温度、读书进度、人物关系。锁屏就显示，按电源键照样看书。
 
 ![示例，数据都是编的](docs/demo.png)
 
@@ -30,7 +30,7 @@
 
 ## English
 
-Turn an idle, jailbroken Kindle into a desk dashboard that shows only while charging. Point a coding agent at this repo and ask it to follow `SKILL.md`. The instructions and pages are in Chinese. Tested end to end on one Kindle Oasis 3 with Windows 11.
+Turn an idle, jailbroken Kindle into a desk dashboard on its lock screen: live while charging, refreshed hourly on battery. Point a coding agent at this repo and ask it to follow `SKILL.md`. The instructions and pages are in Chinese. Tested end to end on one Kindle Oasis 3 with Windows 11.
 
 ## 致谢
 

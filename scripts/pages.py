@@ -57,7 +57,7 @@ def load(p, default=None):
 
 def doc(key, body, dark=False, css="", right=None, title=None):
     nav = "".join(f'<i class="{"on" if k == key else ""}"></i>' for k, _ in ORDER)
-    right = f"{dt.datetime.now():%H:%M}" if right is None else right
+    right = f"{dt.datetime.now():%H:%M} 更新" if right is None else right
     return (f'<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><style>{style()}{css}</style></head><body class="{"d" if dark else ""}">'
             f'{body}<div class="a pn">{title or dict(ORDER)[key]}</div><div class="a tm">{right}</div><div class="nav">{nav}</div></body></html>')
 
@@ -196,7 +196,7 @@ def home():
     ac, lights = h.get("ac_on") or [], [r["name"] for r in h.get("rooms", []) if r.get("light")]
     sub = (f"空调开 {len(ac)} 台" if ac else "空调全关") + "，" + ("、".join(lights) + "亮着灯" if lights else "灯全关")
     S, B, css = art.rooms(R, "，".join(al[:2]) if al else "家里一切正常", sub)
-    return doc("home", svg(S) + B, css=css, right="过去 24 小时" + (f"　室外 {out:.0f}°" if out is not None else ""))
+    return doc("home", svg(S) + B, css=css, right=(f"室外 {out:.0f}°　" if out is not None else "") + f"{dt.datetime.now():%H:%M} 更新")
 
 
 # ---------------- 5 reading: one line you marked, set vertically ----------------

@@ -237,7 +237,7 @@ def cmd_install(a):
         sys.exit("读不到屏幕尺寸，先运行 desk.py check 型号 固件")
     w, h = c["size"]
     kit = [(n, (KIT / n).read_bytes().replace(b"\r", b"")) for n in ("desk.sh", "boot.sh")]
-    kit += [("desk.conf", f"WIDTH={w}\nROTATE={int(c.get('rotate_minutes', 0)) * 60}\n".encode()), ("key.pub", KEY.with_suffix(".pub").read_bytes() if KEY.with_suffix(".pub").exists() else b"")]
+    kit += [("desk.conf", f"WIDTH={w}\nROTATE={int(c.get('rotate_minutes', 0)) * 60}\nBATTERY={int(bool(c.get('on_battery', True)))}\nWAKE={int(c.get('wake_minutes', 60)) * 60}\n".encode()), ("key.pub", KEY.with_suffix(".pub").read_bytes() if KEY.with_suffix(".pub").exists() else b"")]
     print(ssh(f"mkdir -p {B}/pages && tar xf - -C {B} && sh -n {B}/desk.sh && sh -n {B}/boot.sh && {{ {STOP} rm -f {B}/desk.pid; ls {B}; }}", tarball([k for k in kit if k[1]])))
     # /mnt/us/emergency.sh is run at boot by jailbreaks that ship jb.sh; keep whatever is already there
     print(ssh(f"""F=/mnt/us/emergency.sh; L='sh {B}/boot.sh # kindle-desk'
@@ -256,7 +256,7 @@ kill -CONT $(pidof minerva_service) 2>/dev/null
 [ -f {B}/light.saved ] && lipc-set-prop -i com.lab126.powerd flIntensity $(cat {B}/light.saved)
 F=/mnt/us/emergency.sh; [ -f $F ] && grep -v '# kindle-desk$' $F > $F.t && mv $F.t $F; rm -f $F.before-kindle-desk
 initctl start framework >/dev/null 2>&1; initctl start lab126_gui >/dev/null 2>&1
-rm -rf {B} /mnt/us/documents/KindleDesk.sh; echo 已卸载，阅读界面约一分钟后恢复"""))
+rm -rf {B} /mnt/us/documents/KindleDesk.sh; echo 已卸载"""))
 
 
 # ---------------- everyday ----------------
@@ -284,7 +284,7 @@ def push(done):
     files = [(f"{i}.png", f.read_bytes()) for i, (_, f) in enumerate(done)]
     keep = "|".join(n for n, _ in files)
     ssh(f"cd {B}/pages && rm -rf .new && mkdir .new && tar xf - -C .new && mv -f .new/*.png . && rmdir .new && for f in [0-9]*.png; do case $f in {keep}) ;; *) rm -f $f;; esac; done; "
-        f"[ $(cat ../page 2>/dev/null || echo 0) -lt {len(files)} ] || echo 0 > ../page", tarball(files), 90)
+        f"[ $(cat ../page 2>/dev/null || echo 0) -lt {len(files)} ] || echo 0 > ../page; date +%s > ../pushed", tarball(files), 90)
 
 
 def cmd_once(a):
@@ -315,7 +315,7 @@ def cmd_run(a):
         except Exception as x:
             log("出错：", type(x).__name__, str(x)[:200])
             last = time.time()
-        time.sleep(20)
+        time.sleep(8)          # on battery the Kindle is only awake for about a minute
 
 
 def cmd_preview(a):
@@ -433,7 +433,7 @@ def cmd_doctor(a):
     if not c.get("ip"):
         return
     try:
-        print(ssh(f"""cat /sys/class/power_supply/*/online 2>/dev/null | grep -q '^1' && echo '✓ 正在充电' || echo '✗ 没在充电：看板只在充电时显示'
+        print(ssh(f"""cat /sys/class/power_supply/*/pluggedin /sys/class/power_supply/*/online 2>/dev/null | grep -q '^1' && echo '✓ 插着充电器：约每 10 分钟更新' || echo '- 没插充电器：每小时醒来更新一次，其余时间在睡觉，连不上是正常的'
 [ -s {B}/desk.pid ] && kill -0 $(cat {B}/desk.pid) 2>/dev/null && echo '✓ 看板程序在运行' || echo '✗ 看板程序没在运行：desk.py install'
 echo "  页面 $(ls {B}/pages 2>/dev/null | wc -l) 张，当前第 $(cat {B}/page 2>/dev/null || echo 0) 张"; tail -5 {B}/desk.log 2>/dev/null; true""").strip())
     except Exception as x:

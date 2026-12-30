@@ -1,11 +1,11 @@
 ---
 name: kindle-desk
-description: 把闲置的 Kindle 越狱后改成桌面信息屏：插上电显示天气、agent 工作、家里温度、车、阅读进度和人物关系六个页面，拔下来照样看书。用户说"把 Kindle 变成看板 / 信息屏 / 桌面屏"、"旧 Kindle 还能做什么"、"Kindle 越狱后显示 …"，或要修改、排查已经装好的 Kindle Desk 时使用。
+description: 把闲置的 Kindle 越狱后改成桌面信息屏：锁屏时显示天气、agent 工作、家里温度、车、阅读进度和人物关系六个页面，按电源键照样看书。用户说"把 Kindle 变成看板 / 信息屏 / 桌面屏"、"旧 Kindle 还能做什么"、"Kindle 越狱后显示 …"，或要修改、排查已经装好的 Kindle Desk 时使用。
 ---
 
 # Kindle Desk
 
-电脑取数据、画图，Kindle 只负责显示图片。插电时每 10 分钟更新一次，拔电后回到正常的 Kindle。
+电脑取数据、画图，Kindle 只负责显示图片。页面显示在锁屏上，按电源键就回到正常的 Kindle。插电时每 10 分钟更新一次；不插电时每小时醒来更新一次，夜里不更新，页面右上角写着更新时间。
 
 所有命令都是 `python scripts/desk.py <命令>`（在本 skill 目录下运行；mac 和 Linux 用 `python3`）。设置、数据和日志在 `~/.kindle-desk/`。需要 Python 3.9+、Pillow、Chrome 或 Edge、OpenSSH。缺什么，经用户同意后帮他装。
 
@@ -60,10 +60,11 @@ desk.py task "确认封面" --state done
 ## 日常
 
 - 换内容或改版面，先读 [references/design.md](references/design.md)，改 `scripts/art.py` 或 `scripts/pages.py`，用 `preview` 看过图再 `once`。
+- 不插电时的更新间隔：`set wake_minutes=120`；只想在插电时显示：`set on_battery=false`。改完重新 `install`。
 - 电脑经常关机，家里有 NAS 或一直开着的机器：读 [references/nas.md](references/nas.md)。
 - 出问题先运行 `doctor`，再读 [references/troubleshoot.md](references/troubleshoot.md)。
 - 卸载：`uninstall`，然后 `schedule --remove`。越狱本身的还原见 kindlemodding.org 的 Unjailbreaking。
 
 ## 验证范围
 
-只在一台 Kindle Oasis 3（固件 5.18.2.1.1，SpiderCat）配 Windows 11 上跑通过全程。其他型号的屏幕尺寸会自动适配，触屏翻页、充电识别按通用写法做，**没有在真机上验证**。NAS 容器测过出图和连接 Kindle，没有长期运行过。遇到不同的地方，先看设备实际情况再改，不要照搬。
+只在一台 Kindle Oasis 3（固件 5.18.2.1.1，SpiderCat）配 Windows 11 上跑通过全程。其他型号的屏幕尺寸会自动适配，触屏翻页、充电识别按通用写法做，**没有在真机上验证**。NAS 容器测过出图和连接 Kindle，没有长期运行过。不插电的定时唤醒、自动连 Wi-Fi、收到新页面后换图，在这台机器上连续测过几轮；整夜运行和一次充电能用多久**没有测过**。遇到不同的地方，先看设备实际情况再改，不要照搬。
